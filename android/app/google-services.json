@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "424506208834",
+    "project_id": "hari-hara-chicken",
+    "storage_bucket": "hari-hara-chicken.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:424506208834:android:93267f569ba866a7c533db",
+        "android_client_info": {
+          "package_name": "com.example.hari_hara_chicken"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDR23Ym-bwNcCSIP11AiAxUpr1A4ZArT5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
