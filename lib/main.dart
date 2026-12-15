@@ -4,8 +4,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'splash_screen.dart';
 
+import 'admin_screen.dart';
 import 'cart_state.dart';
 import 'firebase_options.dart'; // created by `flutterfire configure`
 import 'home_screen.dart';
@@ -33,15 +36,41 @@ class App extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: brand),
         scaffoldBackgroundColor: const Color(0xFFFFF8F3),
+        textTheme: GoogleFonts.poppinsTextTheme(),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          foregroundColor: Colors.black87,
+          titleTextStyle: GoogleFonts.poppins(
+              fontSize: 20, fontWeight: FontWeight.w600, color: Colors.black87),
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: brand.withOpacity(0.15),
+          labelTextStyle: WidgetStatePropertyAll(
+              GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500)),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
       ),
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (c, s) {
-          if (s.connectionState == ConnectionState.waiting) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
-          }
-          return s.data == null ? const LoginScreen() : const Shell();
-        },
+            home: SplashScreen(
+        child: StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (c, s) {
+            if (s.connectionState == ConnectionState.waiting) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            return s.data == null ? const LoginScreen() : const Shell();
+          },
+        ),
       ),
     );
   }
@@ -78,12 +107,14 @@ class _ShellState extends State<Shell> {
       stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
       builder: (c, s) {
         final role = s.data?.data()?['role'];
-        final staff = role == 'admin' || role == 'agent';
+        final isAdmin = role == 'admin';
+        final staff = isAdmin || role == 'agent';
         final pages = <Widget>[
           const HomeScreen(),
           const OffersScreen(),
           const OrdersScreen(),
           if (staff) const StaffScreen(),
+          if (isAdmin) const AdminScreen(),
         ];
         if (tab >= pages.length) tab = 0;
         return Scaffold(
@@ -97,6 +128,8 @@ class _ShellState extends State<Shell> {
               const NavigationDestination(icon: Icon(Icons.receipt_long), label: 'My Orders'),
               if (staff)
                 const NavigationDestination(icon: Icon(Icons.delivery_dining), label: 'Delivery'),
+              if (isAdmin)
+                const NavigationDestination(icon: Icon(Icons.admin_panel_settings), label: 'Admin'),
             ],
           ),
         );

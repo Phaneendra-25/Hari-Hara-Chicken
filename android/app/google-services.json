@@ -12,7 +12,20 @@
           "package_name": "com.example.hari_hara_chicken"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "424506208834-kt5jj2imqia2jeucga2qqn3c363c4oa9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.hari_hara_chicken",
+            "certificate_hash": "879973f177083081fb978a6603fcd10fcf73ba35"
+          }
+        },
+        {
+          "client_id": "424506208834-57a6sn02eqs4gro0lrrqlbjatnghldt2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDR23Ym-bwNcCSIP11AiAxUpr1A4ZArT5Q"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "424506208834-57a6sn02eqs4gro0lrrqlbjatnghldt2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "424506208834-ir37t9qs38sla3ahjf5tevmiufvrbm9u.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.hariHaraChicken"
+              }
+            }
+          ]
         }
       }
     }

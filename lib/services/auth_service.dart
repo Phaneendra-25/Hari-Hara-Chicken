@@ -6,13 +6,13 @@ class AuthService {
   final _auth = FirebaseAuth.instance;
   final _db = FirebaseFirestore.instance;
 
-  // turns 9876543210 into +919876543210
+  // 9876543210 -> +919876543210
   static String normalizePhone(String input) {
     final d = input.replaceAll(RegExp(r'\D'), '');
     return d.length == 10 ? '+91$d' : '+$d';
   }
 
-  // phone + password is saved as a hidden email + password login
+  // phone + password is stored as a hidden email + password login
   static String _phoneEmail(String phone) =>
       '${phone.replaceAll('+', '')}@phone.harihara.app';
 
@@ -47,13 +47,17 @@ class AuthService {
     required String phone,
     required void Function(String id, int? token) onCodeSent,
     required void Function(String msg) onError,
+    void Function()? onAutoSignedIn,
     int? resendToken,
   }) {
     return _auth.verifyPhoneNumber(
       phoneNumber: phone,
       forceResendingToken: resendToken,
       timeout: const Duration(seconds: 60),
-      verificationCompleted: (cred) => _auth.signInWithCredential(cred),
+      verificationCompleted: (cred) async {
+        await _auth.signInWithCredential(cred); // auto-read OTP
+        onAutoSignedIn?.call();
+      },
       verificationFailed: (e) => onError(e.message ?? 'Verification failed'),
       codeSent: onCodeSent,
       codeAutoRetrievalTimeout: (_) {},
@@ -67,14 +71,14 @@ class AuthService {
   Future<void> signInPhonePassword(String phone, String pass) => _auth
       .signInWithEmailAndPassword(email: _phoneEmail(phone), password: pass);
 
-  // after OTP login, lets the user set a password for next time
+  // call right after an OTP login to attach a password to the account
   Future<void> setPhonePassword(String pass) async {
     final u = _auth.currentUser!;
     await u.linkWithCredential(EmailAuthProvider.credential(
         email: _phoneEmail(u.phoneNumber!), password: pass));
   }
 
-  // ---------- user record + admin role ----------
+  // creates users/{uid} if missing. No 'role' field (your rules block it).
   Future<void> ensureUserDoc(User u) async {
     final ref = _db.collection('users').doc(u.uid);
     if (!(await ref.get()).exists) {
@@ -82,17 +86,10 @@ class AuthService {
         'name': u.displayName ?? '',
         'email': u.email ?? '',
         'phone': u.phoneNumber ?? '',
-        'role': 'customer',
         'createdAt': FieldValue.serverTimestamp(),
       });
     }
   }
-
-  Stream<String> roleStream(String uid) => _db
-      .collection('users')
-      .doc(uid)
-      .snapshots()
-      .map((d) => (d.data()?['role'] as String?) ?? 'customer');
 
   Future<void> signOut() async {
     await GoogleSignIn().signOut();

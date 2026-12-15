@@ -71,3 +71,13 @@ Color statusColor(String s) => switch (s) {
       'cancelled' => Colors.grey,
       _ => brand,
     };
+
+/// The only statuses an order may move to from [s]. Empty = locked.
+List<String> nextStatuses(String s) => switch (s) {
+      'placed' => ['confirmed', 'cancelled'],
+      'confirmed' => ['out_for_delivery', 'cancelled'],
+      'out_for_delivery' => ['delivered'],
+      _ => [],
+    };
+
+bool isFinalStatus(String s) => s == 'delivered' || s == 'cancelled';
